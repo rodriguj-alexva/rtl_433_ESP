@@ -39,12 +39,12 @@ void logJson(JsonDocument jsondata) {
   Log.notice(F("."));
   Log.setShowLevel(true);
 #else
-  Log.notice(F("Received message : %s" CR), JSONmessageBuffer);
+  Log.notice(F("X Received message : %s" CR), JSONmessageBuffer);
 #endif
 }
 
 void setup() {
-  Serial.begin(921600);
+  Serial.begin(115200);
   delay(1000);
 #ifndef LOG_LEVEL
   LOG_LEVEL_SILENT
