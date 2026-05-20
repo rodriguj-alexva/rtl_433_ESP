@@ -41,6 +41,11 @@ void rtl_433_Callback(char* message) {
   count++;
 }
 
+int pktReceivedFlag = 0;
+char pktModelBuf[128];
+float tempC;
+int humidity;
+
 void logJson(JsonDocument jsondata) {
 #if defined(ESP8266) || defined(ESP32) || defined(__AVR_ATmega2560__) || defined(__AVR_ATmega1280__)
   char JSONmessageBuffer[measureJson(jsondata) + 1];
@@ -57,15 +62,18 @@ void logJson(JsonDocument jsondata) {
   Log.notice(F("X Received message : %s" CR), JSONmessageBuffer);
   
   const char* pktModel = jsondata["model"] | "unknown";
-  float tempC = jsondata["temperature_C"] | NAN;
-  int humidity = jsondata["humidity"] | -1;
+  strcpy( pktModelBuf, pktModel);
+
+  tempC = jsondata["temperature_C"] | NAN;
+  humidity = jsondata["humidity"] | -1;
+  pktReceivedFlag = 1;
     
-  display.clearDisplay();
-  display.setCursor(0, 0);
-  display.println(pktModel);
-  display.println(tempC);
-  display.println(humidity);
-  display.display();
+//  display.clearDisplay();
+//  display.setCursor(0, 0);
+//  display.println(pktModel);
+//  display.println(tempC);
+//  display.println(humidity);
+//  display.display();
 
 #endif
 }
@@ -159,7 +167,33 @@ int next = uptime() + 30;
 float step = stepMin;
 #endif
 
+int pktCount = 0;
+
 void loop() {
+    if (pktReceivedFlag == 1) {
+    	Serial.println("LOOP LOOP");
+    	
+    	++pktCount;
+    	
+    	display.clearDisplay();
+    	display.setCursor(0, 0);
+    	display.print(F("pkt count "));
+    	display.println(pktCount);
+    	display.print(F("model "));
+    	display.println(pktModelBuf);
+    	
+    	float tempF = tempC * 9.0 / 5.0 + 32.0;
+    	display.print(F("temp F "));
+    	display.println(tempF);
+    	
+    	if (humidity > 0) {
+    		display.print(F("hum "));
+    		display.println(humidity);
+    	}
+    	display.display();
+    	pktReceivedFlag = 0;
+    }
+    
   rf.loop();
 #if defined(setBitrate) || defined(setFreqDev) || defined(setRxBW)
   char stepPrint[8];
@@ -192,6 +226,9 @@ void loop() {
 
     rf.receiveDirect();
     // rf.getModuleStatus();
+    
+
+
   }
 #endif
 }
